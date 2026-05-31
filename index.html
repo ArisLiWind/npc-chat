@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NPC 聊天室</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #1a1a2e;
+    color: #eee;
+    font-family: "Microsoft YaHei", sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+  .chat-box {
+    width: 420px;
+    background: #16213e;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  h2 { text-align: center; color: #e94560; margin-bottom: 16px; }
+  .msg {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 12px;
+    animation: fadeIn 0.4s ease;
+  }
+  .avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 18px; flex-shrink: 0;
+  }
+  .bubble {
+    margin-left: 10px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    max-width: 280px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .npc1 .avatar { background: #e94560; }
+  .npc1 .bubble { background: #0f3460; }
+  .npc2 .avatar { background: #533483; }
+  .npc2 .bubble { background: #1a1a40; }
+  .npc3 .avatar { background: #16c79a; color: #1a1a2e; }
+  .npc3 .bubble { background: #0f3460; }
+  .typing { font-style: italic; color: #888; font-size: 12px; margin-left: 50px; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .controls { text-align: center; margin-top: 16px; }
+  button {
+    background: #e94560; color: #fff; border: none;
+    padding: 10px 24px; border-radius: 24px;
+    cursor: pointer; font-size: 14px; transition: 0.2s;
+  }
+  button:hover { background: #ff6b81; }
+</style>
+</head>
+<body>
+<div class="chat-box">
+  <h2>🎮 冒险者酒馆</h2>
+  <div id="chat"></div>
+  <div class="controls">
+    <button onclick="nextMsg()">💬 继续聊天</button>
+  </div>
+</div>
+
+<script>
+const npcs = [
+  { name: "艾拉", cls: "npc1", avatar: "🗡️" },
+  { name: "老汤姆", cls: "npc2", avatar: "🍺" },
+  { name: "莉莉", cls: "npc3", avatar: "✨" }
+];
+
+const lines = [
+  { who: 0, text: "听说北边的龙巢最近不太平……" },
+  { who: 1, text: "哈！那条老龙？我年轻时还拔过它一片鳞。" },
+  { who: 2, text: "汤姆大叔又在吹牛了~" },
+  { who: 1, text: "小丫头，你懂什么，这叫阅历！" },
+  { who: 0, text: "不管怎样，明天我得去侦查一下。" },
+  { who: 2, text: "艾拉姐姐，带我一起去嘛！" },
+  { who: 0, text: "太危险了，你留在酒馆帮忙吧。" },
+  { who: 1, text: "来，喝一杯壮行酒！我请客。" },
+  { who: 2, text: "那我给艾拉姐姐准备治愈药水！" },
+  { who: 0, text: "……谢谢你们。" }
+];
+
+let idx = 0;
+const chat = document.getElementById('chat');
+
+function renderMsg(line) {
+  const npc = npcs[line.who];
+  const div = document.createElement('div');
+  div.className = `msg ${npc.cls}`;
+  div.innerHTML = `
+    <div class="avatar">${npc.avatar}</div>
+    <div class="bubble"><strong>${npc.name}</strong><br>${line.text}</div>
+  `;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function nextMsg() {
+  if (idx < lines.length) {
+    renderMsg(lines[idx]);
+    idx++;
+  } else {
+    const div = document.createElement('div');
+    div.className = 'typing';
+    div.textContent = '—— 对话结束 ——';
+    chat.appendChild(div);
+    document.querySelector('button').disabled = true;
+    document.querySelector('button').textContent = '已结束';
+  }
+}
+
+// 自动开始第一条
+nextMsg();
+</script>
+</body>
+</html>
